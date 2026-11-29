@@ -1,12 +1,19 @@
-import pytest
+import os
+
+from dotenv import load_dotenv
+from sqlalchemy import text
+from sqlmodel import create_engine
+
+load_dotenv()
 
 
-@pytest.mark.skip(reason="Waiting for test database setup")
 def test_database_connection():
-    from sqlalchemy import text
+    test_db_url = os.getenv("TEST_DATABASE_URL")
 
-    from backend.database import engine
+    assert test_db_url is not None
 
-    with engine.connect() as connection:
+    test_engine = create_engine(test_db_url)
+
+    with test_engine.connect() as connection:
         result = connection.execute(text("SELECT 1"))
         assert result.scalar() == 1

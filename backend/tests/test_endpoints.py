@@ -1,15 +1,16 @@
 import os
+from datetime import date
 
 import pytest
+from database import get_session
 from dotenv import load_dotenv
+from enums.game_enums import Genre, Platform, Status
 from fastapi.testclient import TestClient
+from main import app
+from models.game import Game
+from sqlalchemy import delete
 from sqlalchemy.engine import make_url
 from sqlmodel import Session, SQLModel, create_engine
-
-from backend.main import app
-from backend.database import get_session
-from backend.models.game import Game  # Registers the Game table with SQLModel
-
 
 load_dotenv()
 
@@ -46,3 +47,94 @@ def setup_test_database():
     yield
 
     app.dependency_overrides.pop(get_session, None)
+
+
+@pytest.fixture(scope="function", autouse=True)
+def clean_database():
+    with Session(test_engine) as session:
+        session.exec(delete(Game))
+        session.commit()
+
+
+@pytest.fixture()
+def game_data():
+    return Game(
+        name="Minecraft",
+        synopsis="About a guy named Steve",
+        status=Status.PLAYING,
+        rating=2,
+        notes="Can not wait for the second game",
+        platform=Platform.PC,
+        genres=[Genre.ACTION, Genre.ADVENTURE],
+        release_date=date(2011, 11, 19),
+    )
+
+
+def test_database_override():
+    assert app.dependency_overrides[get_session] == get_test_session
+
+
+def test_create_game(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["id"] is not None
+    assert data["name"] == game_data.name
+    assert data["rating"] == game_data.rating
+    assert data["synopsis"] == game_data.synopsis
+    assert data["notes"] == game_data.notes
+    assert data["status"] == game_data.status.value
+    assert data["platform"] == game_data.platform.value
+    assert data["genres"] == game_data.genres
+    assert data["release_date"] == game_data.release_date.isoformat()
+
+
+def test_create_game_missing_fields():
+    response = client.post("/game", json={"game": "name"})
+
+    assert response.status_code == 422
+
+
+# def test_retrieve_all_games():
+
+
+def test_retrieve_a_game_by_id(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    data = response.json()
+
+    game_id = data["id"]
+
+    get_response = client.get(f"/{game_id}")
+
+    assert get_response.status_code == 200
+
+    retrieved_data = get_response.json()
+
+    assert retrieved_data["id"] == game_id
+    assert retrieved_data["name"] == game_data.name
+
+
+def test_retrieve_nonexistent_game():
+    response = client.get(f"/{3}")
+
+    assert response.status_code == 404
+
+
+# GET — Retrieve games
+# [ ] Retrieve all games
+
+# PATCH — Update game
+# [ ] Update a single field
+# [ ] Update multiple fields
+# [ ] Verify omitted fields remain unchanged
+# [ ] Update a nonexistent game (404)
+
+# DELETE — Remove games
+# [ ] Delete an existing game
+# [ ] Delete a nonexistent game (404)
+# [ ] Delete all games
+# [ ] Delete all games when database is empty

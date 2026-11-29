@@ -3,7 +3,7 @@ from typing import Annotated
 from database import get_session
 from fastapi import APIRouter, Depends, HTTPException
 from models.game import Game as GameModel
-from schemas.games import CreateGame, ResponseGame
+from schemas.games import CreateGame, ResponseGame, UpdateGame
 from sqlmodel import Session, select
 
 sessionDeps = Annotated[Session, Depends(get_session)]
@@ -74,18 +74,59 @@ async def delete_game(id: int, session: sessionDeps):
 # Clear all games
 @game_router.delete("/game")
 async def clear_games(session: sessionDeps):
-    statement = select(GameModel) 
+    statement = select(GameModel)
     games = session.exec(statement).all()
 
     for game in games:
         session.delete(game)
-        
+
     session.commit()
-    
+
     return {"message": "Cleared games"}
 
 
 # Update a game
-@game_router.patch("/game/{id}")
-async def update_game():
-    return {"message": "Updated Game Successfully"}
+@game_router.patch("/game/{id}", response_model=ResponseGame)
+async def update_game(id: int, update_game: UpdateGame, session: sessionDeps):
+    statement = select(GameModel).where(GameModel.id == id)
+    game = session.exec(statement).first()
+
+    if game is None:
+        raise HTTPException(status_code=404, detail="Game not found")
+
+    if update_game.igdb_id is not None:
+        game.igdb_id = update_game.igdb_id
+
+    if update_game.name is not None:
+        game.name = update_game.name
+
+    if update_game.synopsis is not None:
+        game.synopsis = update_game.synopsis
+
+    if update_game.cover_url is not None:
+        game.cover_url = update_game.cover_url
+
+    if update_game.status is not None:
+        game.status = update_game.status
+
+    if update_game.rating is not None:
+        game.rating = update_game.rating
+
+    if update_game.notes is not None:
+        game.notes = update_game.notes
+
+    if update_game.platform is not None:
+        game.platform = update_game.platform
+
+    if update_game.genres is not None:
+        game.genres = [genre.value for genre in update_game.genres]
+
+    if update_game.release_date is not None:
+        game.release_date = update_game.release_date
+
+    if update_game.date_completed is not None:
+        game.date_completed = update_game.date_completed
+
+    session.commit()
+    session.refresh(game)
+    return game

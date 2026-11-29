@@ -1,8 +1,10 @@
-# Environment variables 
+# Environment variables
 .env
+.env.*
+!.env.example
 
-# Virtual enviornment  
-.venv
+# Virtual environment
+.venv/
 
 # Python cache
 __pycache__/
@@ -13,3 +15,10 @@ __pycache__/
 
 # Pytest cache
 .pytest_cache/
+
+# Frontend
+node_modules/
+dist/
+
+# macOS
+.DS_Store
