@@ -98,7 +98,27 @@ def test_create_game_missing_fields():
     assert response.status_code == 422
 
 
-# def test_retrieve_all_games():
+def test_retrieve_all_games_empty():
+    response = client.get("/")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data == []
+
+
+def test_retrieve_all_games(game_data):
+    client.post("/game", json=game_data.model_dump(mode="json"))
+
+    response = client.get("/")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["name"] == game_data.name
 
 
 def test_retrieve_a_game_by_id(game_data):
@@ -124,17 +144,52 @@ def test_retrieve_nonexistent_game():
     assert response.status_code == 404
 
 
-# GET — Retrieve games
-# [ ] Retrieve all games
+def test_delete_an_existing_game(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 200
+
+    game = response.json()
+
+    game_id = game["id"]
+
+    delete_response = client.delete(f"/game/{game_id}")
+
+    assert delete_response.status_code == 200
+
+    get_response = client.get(f"/{game_id}")
+
+    assert get_response.status_code == 404
+
+
+def test_delete_a_nonexistent_game():
+    response = client.delete(f"/game/{90}")
+
+    assert response.status_code == 404
+
+
+def test_delete_all_games(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 200
+
+    delete_response = client.delete("/games")
+
+    assert delete_response.status_code == 200
+
+
+def test_delete_all_games_empty():
+    response = client.delete("/games")
+
+    assert response.status_code == 200
+
+    get_response = client.get("/")
+
+    assert get_response.json() == []
+
 
 # PATCH — Update game
 # [ ] Update a single field
 # [ ] Update multiple fields
 # [ ] Verify omitted fields remain unchanged
 # [ ] Update a nonexistent game (404)
-
-# DELETE — Remove games
-# [ ] Delete an existing game
-# [ ] Delete a nonexistent game (404)
-# [ ] Delete all games
-# [ ] Delete all games when database is empty

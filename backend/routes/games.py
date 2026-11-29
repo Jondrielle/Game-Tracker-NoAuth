@@ -72,7 +72,7 @@ async def delete_game(id: int, session: sessionDeps):
 
 
 # Clear all games
-@game_router.delete("/game")
+@game_router.delete("/games")
 async def clear_games(session: sessionDeps):
     statement = select(GameModel)
     games = session.exec(statement).all()
