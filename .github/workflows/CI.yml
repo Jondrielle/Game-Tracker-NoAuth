@@ -22,7 +22,8 @@ jobs:
         run: ruff check .
 
       - name: Run pytests
-        run: python -m pytest backend/tests/
+        working-directory: backend
+        run: python -m pytest -v
 
 
 
