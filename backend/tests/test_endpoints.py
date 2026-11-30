@@ -98,7 +98,7 @@ def test_create_game_missing_fields():
     assert response.status_code == 422
 
 
-def test_retrieve_all_games_empty():
+def test_retrieve_all_gadmes_empty():
     response = client.get("/")
 
     assert response.status_code == 200
@@ -188,8 +188,77 @@ def test_delete_all_games_empty():
     assert get_response.json() == []
 
 
-# PATCH — Update game
-# [ ] Update a single field
-# [ ] Update multiple fields
-# [ ] Verify omitted fields remain unchanged
-# [ ] Update a nonexistent game (404)
+def test_update_a_single_field(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 200
+
+    original_data = response.json()
+
+    game_id = original_data["id"]
+
+    update_response = client.patch(f"/game/{game_id}", json={"name": "Sims2"})
+
+    assert update_response.status_code == 200
+
+    updated_data = update_response.json()
+
+    assert updated_data["name"] == "Sims2"
+
+
+def test_update_multiple_fields(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 200
+
+    original_data = response.json()
+
+    game_id = original_data["id"]
+
+    update_response = client.patch(
+        f"/game/{game_id}",
+        json={
+            "name": "Sims2",
+            "rating": 5,
+            "notes": "Really enjoyed this game",
+        },
+    )
+
+    assert update_response.status_code == 200
+
+    updated_data = update_response.json()
+
+    assert updated_data["name"] == "Sims2"
+    assert updated_data["rating"] == 5
+    assert updated_data["notes"] == "Really enjoyed this game"
+
+
+def test_verify_omitted_fields_remain_unchanged(game_data):
+    response = client.post("/game", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 200
+
+    original_data = response.json()
+
+    game_id = original_data["id"]
+
+    update_response = client.patch(f"/game/{game_id}", json={"name": "Sims2"})
+
+    assert update_response.status_code == 200
+
+    updated_data = update_response.json()
+
+    assert updated_data["name"] == "Sims2"
+    assert updated_data["rating"] == original_data["rating"]
+    assert updated_data["synopsis"] == original_data["synopsis"]
+    assert updated_data["notes"] == original_data["notes"]
+    assert updated_data["status"] == original_data["status"]
+    assert updated_data["platform"] == original_data["platform"]
+    assert updated_data["genres"] == original_data["genres"]
+    assert updated_data["release_date"] == original_data["release_date"]
+
+
+def test_update_nonexistent_game(game_data):
+    response = client.patch("/game/3", json=game_data.model_dump(mode="json"))
+
+    assert response.status_code == 404
