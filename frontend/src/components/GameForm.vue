@@ -2,6 +2,8 @@
 
 import {ref} from 'vue'
 
+const emit = defineEmits(["add","delete","update"])
+
 const form = ref({
     name: "",
     synopsis: "",
@@ -28,6 +30,15 @@ const genres = [
 
 function addGame(){
     console.log(form.value)
+    emit("add",form.value)
+}
+
+function deleteGame(){
+
+}
+
+function updateGame(){
+
 }
 </script>
 
