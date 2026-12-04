@@ -2,7 +2,7 @@
 
 import {ref} from 'vue'
 
-const emit = defineEmits(["add","delete","update"])
+const emit = defineEmits(["add"])
 
 const form = ref({
     name: "",
@@ -33,13 +33,6 @@ function addGame(){
     emit("add",form.value)
 }
 
-function deleteGame(){
-
-}
-
-function updateGame(){
-
-}
 </script>
 
 <template>

@@ -7,9 +7,9 @@ const API_URL = import.meta.env.VITE_API_URL
 
 const games = ref([])
 
-async function fetchGame(){
+// async function fetchGame(){
 
-}
+// }
 
 async function fetchGames(){
   try{
@@ -67,13 +67,13 @@ async function deleteGame(id){
   }
 }
 
-async function updateGame(){
-  try{
+// async function updateGame(){
+//   try{
 
-  }catch(err){
+//   }catch(err){
 
-  }
-}
+//   }
+// }
 
 onMounted(fetchGames)
 </script>
