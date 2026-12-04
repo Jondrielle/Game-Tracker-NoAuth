@@ -16,9 +16,10 @@ Built with **FastAPI, PostgreSQL, SQLModel, and Vue.js**.
 6. [Database Setup](#-database-setup)
 7. [Environment Variables](#-environment-variables)
 8. [Running the Backend](#-running-the-backend)
-9. [GitHub Actions](#-github-actions)
-10. [API Endpoints](#-api-endpoints)
-11. [Future Improvements](#-future-improvements)
+9. [Running the Frontend](#-running-the-frontend)
+10. [GitHub Actions](#-github-actions)
+11. [API Endpoints](#-api-endpoints)
+12. [Future Improvements](#-future-improvements)
 
 ---
 
@@ -55,11 +56,13 @@ The initial version focuses on core functionality without user authentication.
 - 🧪 pytest
 - 🧹 Ruff
 
-### Frontend (Planned)
+### Frontend 
 
 - 💚 Vue.js
+- 🟨 JavaScript
 - ⚡ Vite
 - 🎨 CSS
+- 🧹 ESLint
 
 ### Development Tools
 
@@ -67,6 +70,7 @@ The initial version focuses on core functionality without user authentication.
 - 🐙 Git & GitHub
 - 🔄 GitHub Actions
 - 📦 pip
+- 📦 npm
 
 ---
 
@@ -107,7 +111,13 @@ Game-Tracker-NoAuth/
 │   ├── main.py
 │   └── .env
 │
-├── frontend/                # Planned frontend
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── eslint.config.js
+│   └── vite.config.js
 │
 ├── .gitignore
 ├── requirements.txt
@@ -126,6 +136,8 @@ Before running this project, make sure you have:
 
 - Python 3.12
 - PostgreSQL
+- Node.js 24
+- npm 
 - Git
 - pip
 
@@ -267,21 +279,81 @@ These interfaces can be used to test API endpoints.
 
 ---
 
+## ▶️ Running the Frontend
+
+Open a separate terminal and navigate to the frontend directory from the project root.
+
+```bash
+cd frontend
+```
+
+Install the required frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the Vue development server:
+
+```bash
+npm run dev
+```
+
+The frontend will be available at:
+
+**http://localhost:5173**
+
+Ensure the FastAPI backend is also running when using features that require API communication.
+
+### 🧹 Frontend Code Quality
+
+Run ESLint to check for code problems:
+
+```bash
+npm run lint
+```
+
+Automatically fix supported linting issues:
+
+```bash
+npm run lint -- --fix
+```
+
+### 🏗️ Production Build
+
+Build the frontend for production:
+
+```bash
+npm run build
+```
+
+The production-ready files will be generated in the `dist/` directory.
+
 ## 🔄 GitHub Actions
 
 This project uses GitHub Actions for continuous integration (CI).
 
-The backend workflow is configured to run when changes are pushed to GitHub.
+The CI workflow runs automatically when changes are pushed to GitHub. Backend and frontend checks run as separate jobs.
 
-### CI Workflow
+### Backend CI
 
 | Step | Description |
 |---|---|
 | 📥 Checkout | Retrieves repository code |
 | 🐍 Python Setup | Configures Python 3.12 |
-| 📦 Dependencies | Installs required packages |
+| 📦 Dependencies | Installs Python dependencies |
 | 🧹 Ruff | Checks Python code quality |
-| 🧪 pytest | Runs automated tests |
+| 🧪 pytest | CI integration pending PostgreSQL configuration |
+
+### Frontend CI
+
+| Step | Description |
+|---|---|
+| 📥 Checkout | Retrieves repository code |
+| 🟢 Node.js Setup | Configures Node.js 24 |
+| 📦 Dependencies | Installs frontend dependencies using `npm ci` |
+| 🧹 ESLint | Checks JavaScript and Vue template code quality |
+| 🏗️ Build | Verifies the Vue application builds successfully |
 
 ### Purpose
 
@@ -289,12 +361,11 @@ Continuous integration helps:
 
 - Identify coding errors early
 - Maintain consistent code quality
-- Catch bugs through automated tests
+- Detect build failures
+- Catch bugs through automated testing
 - Verify changes before further development
 
-The workflow will become more useful as automated backend tests are implemented.
-
----
+Backend integration tests are implemented and can be run locally. Running these tests in CI is pending PostgreSQL configuration.
 
 ## 🌐 API Endpoints
 
@@ -311,6 +382,47 @@ The following REST API endpoints are planned for managing games.
 
 Additional endpoints may be introduced during development.
 
+---
+
+## 🧪 Running Tests
+
+The backend uses pytest for automated integration testing.
+
+### Create the test database
+
+```bash
+createdb game_tracker_test
+```
+
+Add the following environment variable to the backend `.env` file:
+
+```env
+TEST_DATABASE_URL=postgresql+psycopg://YOUR_USERNAME@localhost:5432/game_tracker_test
+```
+
+The test database must be separate from the development database to prevent accidental data loss.
+
+### Run the tests
+
+From the backend directory with the virtual environment activated:
+
+```bash
+python -m pytest -v
+```
+
+### Backend Code Quality
+
+Check Python code using Ruff:
+
+```bash
+ruff check .
+```
+
+Automatically fix supported linting issues:
+
+```bash
+ruff check --fix .
+```
 ---
 
 ## 🔮 Future Improvements
@@ -350,4 +462,20 @@ Areas of focus include:
 
 🚧 This project is currently under active development.
 
-Core backend functionality is being implemented before expanding into frontend integration and additional features.
+### Completed
+
+- FastAPI backend setup
+- PostgreSQL database integration
+- CRUD API endpoints
+- Pydantic data validation
+- Backend integration tests
+- Vue frontend setup
+- Ruff and ESLint configuration
+- Backend and frontend CI configuration
+
+### In Progress
+
+- Frontend components and forms
+- Game library interface
+- Frontend and backend integration
+- PostgreSQL configuration for automated testing in CI
