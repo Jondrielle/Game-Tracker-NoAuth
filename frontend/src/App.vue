@@ -2,14 +2,28 @@
 
 import {ref,onMounted} from 'vue'
 import GameForm from './components/GameForm.vue'
+import GameItem from './components/GameItem.vue'
 
 const API_URL = import.meta.env.VITE_API_URL
 
+const isOpen = ref(false)
 const games = ref([])
 
-// async function fetchGame(){
+const selectedGame = ref(null)
 
-// }
+async function fetchGame(id){
+  try{
+    const response = await fetch(`${API_URL}/${id}`)
+
+    if(!response.ok){
+      throw new Error(`Response error: ${response.status}`)
+    }
+
+    console.log( await response.json())
+  }catch(err){
+    console.error(`Error: `,err.message)
+  }
+}
 
 async function fetchGames(){
   try{
@@ -67,13 +81,40 @@ async function deleteGame(id){
   }
 }
 
-// async function updateGame(){
-//   try{
+async function updateGame(gameData){
+  try{
+    const response = await fetch(`${API_URL}/game/${selectedGame.value.id}`,{
+      method: "PATCH",
+      headers: {
+        "Content-Type":"application/json"
+      },
+      body: JSON.stringify(gameData)
+    })
 
-//   }catch(err){
 
-//   }
-// }
+    if(!response.ok){
+      throw new Error(`Error: ${response.status}`)
+    }
+
+    selectedGame.value = null
+
+    await fetchGames()
+
+  }catch(err){
+    console.error(`Error: ${err.message}`)
+  }
+}
+
+function selectGameForEdit(game){
+  selectedGame.value = {
+    ...game,
+    genres: [...game.genres]
+  }
+}
+
+function setForm(settingValue){
+  isOpen.value = settingValue
+}
 
 onMounted(fetchGames)
 </script>
@@ -81,18 +122,23 @@ onMounted(fetchGames)
 <template>
   <div class="container">
     <h1 class="title">GAME TRACKER</h1>
-    <GameForm 
-      @add="addGame"
+    <button v-if="!isOpen" @click="setForm(true)">Open Add Form</button>
+    <GameItem
+      v-for="game in games" 
+      :key="game.id"
+      :game="game"
+      @delete="deleteGame"
+      @edit="selectGameForEdit"
+      @view="fetchGame"
     />
-
-    <div v-for="game in games" :key="game.id">
-      <h2>{{ game.name }}</h2>
-      <p>{{ game.status }}</p>
-
-      <button @click="deleteGame(game.id)">
-        Delete
-      </button>
-    </div>
+    <GameForm 
+      v-if="isOpen"
+      @add="addGame"
+      @update="updateGame"
+      @close="setForm"
+      :game= "selectedGame"
+    />
+  
   </div>
   
 </template>

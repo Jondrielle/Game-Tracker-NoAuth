@@ -1,8 +1,13 @@
 <script setup>
 
-import {ref} from 'vue'
+import {ref, watch} from 'vue'
 
-const emit = defineEmits(["add"])
+const props = defineProps({
+        game: Object
+    }
+)
+
+const emit = defineEmits(["add","update","close"])
 
 const form = ref({
     name: "",
@@ -17,6 +22,29 @@ const form = ref({
     cover_url: ""
 })
 
+watch(() => props.game, (game) => {
+    if (game) {
+        form.value = {
+            ...game,
+            genres: [...(game.genres ?? [])]
+        }
+    }
+    else{
+        form.value = {
+            name: "",
+            synopsis: "",
+            status: "",
+            rating: null,
+            release_date: "",
+            notes: "",
+            platform: "",
+            genres: [],
+            date_completed: null,
+            cover_url: ""
+        }
+    }
+})
+
 const genres = [
     "Action",
     "Adventure",
@@ -28,9 +56,21 @@ const genres = [
     "Puzzle"
 ]
 
-function addGame(){
-    console.log(form.value)
-    emit("add",form.value)
+function submitForm() {
+    if (props.game) {
+        emit("update", form.value)
+    } else {
+        emit("add", form.value)
+    }
+
+}
+
+function displayGame(){
+    console.log(props.game)
+}
+
+function closeForm(){
+    emit('close',false)
 }
 
 </script>
@@ -38,7 +78,7 @@ function addGame(){
 <template>
     <div class="form-container">
         <h1>Game Form</h1>
-        <form @submit.prevent="addGame">
+        <form @submit.prevent="submitForm">
             <div class="inputs">
                 <label>Name</label>
                 <input v-model="form.name" placeholder="Name"/>
@@ -109,7 +149,9 @@ function addGame(){
                     <input type="date" v-model="form.date_completed"/>
                 </label>
             </div>
-            <button type="submit">Add Game</button>
+            <button type="button" @click="closeForm">X</button>
+            <button type="button" @click="displayGame">Show Game Contents </button>
+            <button type="submit">{{ props.game ? "Save Changes" : "Add Game" }}</button>
         </form>
     </div>
 </template>
