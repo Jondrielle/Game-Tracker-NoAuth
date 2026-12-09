@@ -75,6 +75,10 @@ async function deleteGame(id){
       throw new Error(`Response error: ${response.status}`)
     }
 
+    if (selectedGame.value?.id === id) {
+      selectedGame.value = null
+    }
+
     await fetchGames()
   }catch(err){
     console.error(`Error: ${err.message}`)
@@ -110,6 +114,8 @@ function selectGameForEdit(game){
     ...game,
     genres: [...game.genres]
   }
+
+  isOpen.value = true
 }
 
 function setForm(settingValue){
@@ -141,6 +147,13 @@ onMounted(fetchGames)
   
   </div>
   
+
+  <nav>
+    <RouterLink to="/">Library</RouterLink>
+    <RouterLink to="/games">Game Details</RouterLink>
+  </nav>
+
+  <RouterView />
 </template>
 
 <style scoped>
