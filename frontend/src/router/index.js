@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LibraryView from '../views/LibraryView.vue'
 import GameDetailsView from '../views/GameDetailsView.vue'
-impo
 
 const routes = [
     {
@@ -9,7 +8,7 @@ const routes = [
         component: LibraryView
     },
     {
-        path: '/games',
+        path: '/games/:id',
         component: GameDetailsView
     }
 ]
