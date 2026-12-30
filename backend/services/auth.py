@@ -1,5 +1,6 @@
-import httpx
 import time
+
+import httpx
 from config import client_id, client_secret
 
 cached_token = None
