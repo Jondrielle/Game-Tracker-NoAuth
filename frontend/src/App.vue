@@ -7,6 +7,8 @@
     <RouterLink to="/">Library</RouterLink>
   </nav>
 
+  <hr class="divider"/>
+
   <RouterView />
 </template>
 
@@ -18,5 +20,10 @@
   .container{
     display:flex;
     flex-direction:column;
+  }
+  
+  .divider{
+    margin-top:10px;
+    margin-bottom:10px;
   }
 </style>
