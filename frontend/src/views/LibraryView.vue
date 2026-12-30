@@ -120,16 +120,40 @@ onMounted(fetchGames)
 </script>
 
 <template>
-    <h2>Library View</h2>
-    <button v-if="!isOpen" @click="setForm(true)">Open Add Form</button>
-    <GameItem
-      v-for="game in games" 
-      :key="game.id"
-      :game="game"
-      @delete="deleteGame"
-      @edit="selectGameForEdit"
-      @view="viewGame"
-    />
+  <main class="library-container">
+    <!-- All your existing template content -->
+    <div class="library-header">
+      <div>
+          <h2>My Library</h2>
+          <p>Track your games. Own your backlog</p>
+      </div>
+
+      <button class="add-button" v-if="!isOpen" @click="setForm(true)">
+          Add Game
+      </button>
+    </div>
+
+    <div class="stats">
+
+    </div>
+    <input class="search-bar" placeholder="🔍 Search your library..."/>
+    <div class="filters">
+      <button>All games</button>
+      <button>Playing</button>
+      <button>Completed</button>
+      <button>Backlog</button>
+    </div>
+   
+    <div class="games">
+      <GameItem
+        v-for="game in games" 
+        :key="game.id"
+        :game="game"
+        @delete="deleteGame"
+        @edit="selectGameForEdit"
+        @view="viewGame"
+      />
+    </div>
 
      <GameForm 
       v-if="isOpen"
@@ -138,4 +162,45 @@ onMounted(fetchGames)
       @close="setForm"
       :game= "selectedGame"
     />
+  </main>
 </template>
+
+<style scoped>
+  .library-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  .library-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .search-bar {
+    border-radius: 5px;
+    width: 100%;
+    max-width: 500px;
+    padding: 12px;
+  }
+
+  .filters {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .games {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+  }
+
+  .library-header .add-button {
+    background-color: #7654d4;
+    flex: .25;
+    border-radius: 5px;
+  }
+</style>
